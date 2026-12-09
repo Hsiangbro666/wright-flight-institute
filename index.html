@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#10243a">
+
+  <title>萊特兄弟飛行研究所</title>
+
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+  <header class="topbar">
+
+    <div class="brand">✈️ 萊特兄弟飛行研究所</div>
+
+    <div class="subtitle">Wright Brothers Flight Institute</div>
+
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+
+      <p class="eyebrow">MISSION 1903 · FIRST FLIGHT</p>
+
+      <h1>人類如何學會飛行？</h1>
+
+      <p>跟著萊特兄弟一起觀察、推理、設計，成為小小飛行研究員！</p>
+
+      <button id="startBtn">開始研究任務 →</button>
+
+    </section>
+
+    <section class="panel" id="studentPanel">
+
+      <h2>👩‍🔬 研究員報到</h2>
+
+      <p>請輸入你的名字與班級，開始今天的研究。</p>
+
+      <label for="studentName">研究員姓名</label>
+
+      <input id="studentName" placeholder="例如：小明">
+
+      <label for="studentClass">班級或座號（選填）</label>
+
+      <input id="studentClass" placeholder="例如：五年一班 12 號">
+
+      <button id="enterBtn">進入研究所</button>
+
+    </section>
+
+    <section class="panel hidden" id="missionPanel">
+
+      <div class="welcome" id="welcome"></div>
+
+      <h2>🔬 今日研究任務</h2>
+
+      <article class="mission">
+
+        <span class="tag">任務一</span>
+
+        <h3>紙飛機設計實驗</h3>
+
+        <p>設計一架紙飛機，思考機翼、重量與飛行距離之間的關係。</p>
+
+        <label for="design">你想如何改良紙飛機？</label>
+
+        <textarea id="design" placeholder="例如：加寬機翼，讓飛機更穩定……"></textarea>
+
+        <button id="saveDesign">儲存設計想法</button>
+
+      </article>
+
+      <article class="mission">
+
+        <span class="tag">任務二</span>
+
+        <h3>觀察與推論挑戰</h3>
+
+        <p>你觀察到紙飛機飛行 3 公尺後向左偏。以下哪一項是「觀察」？</p>
+
+        <div class="choices">
+
+          <button class="choice" data-answer="wrong">A. 左邊機翼一定比較重</button>
+
+          <button class="choice" data-answer="correct">B. 飛機飛行約 3 公尺後向左偏</button>
+
+          <button class="choice" data-answer="wrong">C. 一定是投擲力道不夠</button>
+
+        </div>
+
+        <p id="quizFeedback" aria-live="polite"></p>
+
+      </article>
+
+      <article class="mission">
+
+        <span class="tag">任務三</span>
+
+        <h3>科學家的創意</h3>
+
+        <p>萊特兄弟如何運用想像力，設計出能夠控制方向的飛行器？</p>
+
+        <textarea id="reflection" placeholder="寫下你的想法……"></textarea>
+
+        <button id="saveReflection">儲存研究心得</button>
+
+      </article>
+
+    </section>
+
+    <section class="panel hidden" id="recordPanel">
+
+      <h2>📒 我的研究紀錄</h2>
+
+      <div id="recordContent">完成任務後，紀錄會顯示在這裡。</div>
+
+    </section>
+
+  </main>
+
+  <footer>萊特兄弟飛行研究所 · 一起探索科學的可能</footer>
+
+  <script src="app.js"></script>
+
+</body>
+
+</html>
