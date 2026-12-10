@@ -229,3 +229,54 @@ footer {
     width: 100%;
   }
 }
+
+/* ---- v2 additions: auth tabs, progress, levels, teacher, AI ---- */
+.session{display:flex;gap:10px;align-items:center;margin-top:8px;color:#d6e4ee;font-size:14px}
+.tabs{display:flex;gap:10px;margin-bottom:8px}
+.tab{background:#edf4f8;color:var(--ink);border:1px solid #d5e2eb;flex:1}
+.tab.active{background:var(--blue);color:#fff}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+button.secondary{background:#edf4f8;color:var(--ink);border:1px solid #d5e2eb}
+button.small{padding:6px 12px;font-size:14px;margin:0}
+.form-msg{font-weight:700;color:var(--blue);min-height:1.4em}
+.flight-path{color:#cfe6f5;letter-spacing:2px;overflow:hidden;white-space:nowrap}
+.progress-wrap{margin:16px 0}
+.progress-label{display:flex;justify-content:space-between;font-weight:800;color:var(--navy)}
+.progress-bar{height:16px;background:#e3edf5;border-radius:99px;overflow:hidden}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .4s}
+.save-status{color:var(--muted);font-size:14px;margin:6px 0 0}
+.level-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.level-btn{background:#edf4f8;color:var(--ink);border:1px solid #d5e2eb;margin:0;padding:9px 14px}
+.level-btn.active{background:var(--navy);color:#fff}
+.level-btn.done{border-color:var(--green)}
+.choice{margin:0 0 10px}
+.choice.correct{background:#dff2e7;border-color:var(--green)}
+.choice.wrong{background:#fbe3e0;border-color:#c96a5e}
+.feedback{font-weight:700}
+select{width:100%;border:1px solid #ccd8e1;border-radius:10px;padding:13px;font:inherit;background:#fbfdff}
+.flight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stats{margin:14px 0}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.bar-row .bar{height:16px;background:var(--gold);border-radius:6px;min-width:8px}
+.inline-form{display:flex;gap:10px;flex-wrap:wrap}
+.inline-form input{flex:1;min-width:220px}
+.inline-form button{margin:0}
+.data-table{width:100%;border-collapse:collapse;margin:12px 0}
+.data-table th,.data-table td{border-bottom:1px solid #dce6ed;padding:9px;text-align:left}
+.ai-fab{position:fixed;right:18px;bottom:18px;z-index:50;border-radius:99px;padding:14px 20px;
+  background:var(--gold);color:#24384b;box-shadow:0 8px 24px #10243a44;margin:0}
+.ai-panel{position:fixed;right:18px;bottom:84px;z-index:50;width:min(380px,92vw);max-height:70vh;
+  display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:16px;
+  box-shadow:0 16px 44px #10243a33;border:1px solid #dce6ed}
+.ai-panel.hidden{display:none}
+.ai-head{display:flex;justify-content:space-between;align-items:center}
+.ai-head button{margin:0;padding:4px 10px}
+.ai-note{color:var(--muted);font-size:13px}
+.ai-messages{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0;min-height:120px}
+.ai-msg{padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.ai-msg.me{align-self:flex-end;background:var(--blue);color:#fff}
+.ai-msg.ai{align-self:flex-start;background:var(--sky)}
+.ai-form{display:flex;gap:8px}
+.ai-form input{flex:1}
+.ai-form button{margin:0}
+@media (max-width:600px){.flight-grid{grid-template-columns:1fr}.btn-row button{width:100%}}

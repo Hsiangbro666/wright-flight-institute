@@ -1,0 +1,1 @@
+{"description":"萊特兄弟飛行研究所 — interactive flight-science learning platform (static frontend + Node backend)","engines":{"node":">=18"},"name":"wright-flight-institute","private":true,"scripts":{"start":"node server/index.js","test":"node server/smoke-test.js"},"version":"2.0.0"}

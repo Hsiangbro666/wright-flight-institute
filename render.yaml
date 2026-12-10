@@ -1,0 +1,28 @@
+# Render Blueprint — backend API for 萊特兄弟飛行研究所
+# Frontend stays on GitHub Pages; this service is the API (+ static fallback).
+# Secrets are sync:false → fill them in the Render dashboard, never in git.
+services:
+  - type: web
+    name: wright-flight-institute-api
+    runtime: node
+    plan: free
+    buildCommand: echo "no build step (Node built-ins only)"
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: ALLOWED_ORIGINS
+        value: https://hsiangbro666.github.io
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TEACHER_SETUP_CODE
+        sync: false

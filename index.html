@@ -1,137 +1,101 @@
 <!DOCTYPE html>
-
 <html lang="zh-Hant">
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="theme-color" content="#10243a">
-
   <title>萊特兄弟飛行研究所</title>
-
   <link rel="stylesheet" href="style.css">
-
 </head>
-
 <body>
-
   <header class="topbar">
-
     <div class="brand">✈️ 萊特兄弟飛行研究所</div>
-
     <div class="subtitle">Wright Brothers Flight Institute</div>
-
+    <div class="session" id="sessionBar"></div>
   </header>
-
   <main class="container">
-
     <section class="hero">
-
       <p class="eyebrow">MISSION 1903 · FIRST FLIGHT</p>
-
       <h1>人類如何學會飛行？</h1>
-
-      <p>跟著萊特兄弟一起觀察、推理、設計，成為小小飛行研究員！</p>
-
-      <button id="startBtn">開始研究任務 →</button>
-
+      <p>跟著萊特兄弟一起觀察、推理、設計，成為小小飛行研究員！科學知識需要創意與想像力——準備好起飛了嗎？</p>
+      <div class="flight-path" aria-hidden="true">🛫 - - - - - - - - - - ☁️ - - - - - - - - - - 🛬</div>
     </section>
 
-    <section class="panel" id="studentPanel">
-
-      <h2>👩‍🔬 研究員報到</h2>
-
-      <p>請輸入你的名字與班級，開始今天的研究。</p>
-
-      <label for="studentName">研究員姓名</label>
-
-      <input id="studentName" placeholder="例如：小明">
-
-      <label for="studentClass">班級或座號（選填）</label>
-
-      <input id="studentClass" placeholder="例如：五年一班 12 號">
-
-      <button id="enterBtn">進入研究所</button>
-
-    </section>
-
-    <section class="panel hidden" id="missionPanel">
-
-      <div class="welcome" id="welcome"></div>
-
-      <h2>🔬 今日研究任務</h2>
-
-      <article class="mission">
-
-        <span class="tag">任務一</span>
-
-        <h3>紙飛機設計實驗</h3>
-
-        <p>設計一架紙飛機，思考機翼、重量與飛行距離之間的關係。</p>
-
-        <label for="design">你想如何改良紙飛機？</label>
-
-        <textarea id="design" placeholder="例如：加寬機翼，讓飛機更穩定……"></textarea>
-
-        <button id="saveDesign">儲存設計想法</button>
-
-      </article>
-
-      <article class="mission">
-
-        <span class="tag">任務二</span>
-
-        <h3>觀察與推論挑戰</h3>
-
-        <p>你觀察到紙飛機飛行 3 公尺後向左偏。以下哪一項是「觀察」？</p>
-
-        <div class="choices">
-
-          <button class="choice" data-answer="wrong">A. 左邊機翼一定比較重</button>
-
-          <button class="choice" data-answer="correct">B. 飛機飛行約 3 公尺後向左偏</button>
-
-          <button class="choice" data-answer="wrong">C. 一定是投擲力道不夠</button>
-
+    <section class="panel" id="authPanel">
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabStudent" type="button">👩‍🔬 我是學生</button>
+        <button class="tab" id="tabTeacher" type="button">🧑‍🏫 我是老師</button>
+      </div>
+      <form id="studentJoinForm">
+        <h2>研究員報到</h2>
+        <p>輸入老師給的班級代碼和你的姓名（或暱稱），第一次來請自己設定一組 4 位數字 PIN；之後換手機、平板或電腦，用同樣的資料就能找回你的進度。</p>
+        <label for="joinCode">班級代碼</label>
+        <input id="joinCode" placeholder="例如：K7M2QX" autocomplete="off" maxlength="12" required>
+        <label for="joinName">姓名或暱稱</label>
+        <input id="joinName" placeholder="例如：小明" maxlength="40" required>
+        <label for="joinSeat">座號（選填）</label>
+        <input id="joinSeat" placeholder="例如：12" maxlength="10" inputmode="numeric">
+        <label for="joinPin">4 位數字 PIN（自己設定、要記住）</label>
+        <input id="joinPin" placeholder="例如：1234" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required>
+        <button type="submit">進入研究所 →</button>
+        <p class="form-msg" id="studentMsg" aria-live="polite"></p>
+      </form>
+      <form id="teacherForm" class="hidden">
+        <h2>教師登入</h2>
+        <p>登入後可以建立班級、產生加入代碼、查看學生進度與匯出紀錄。第一次使用請先註冊。</p>
+        <label for="teacherName">姓名（註冊時填）</label>
+        <input id="teacherName" placeholder="例如：王老師" maxlength="60">
+        <label for="teacherEmail">Email</label>
+        <input id="teacherEmail" type="email" placeholder="teacher@school.edu.tw" required>
+        <label for="teacherPassword">密碼（至少 8 個字元）</label>
+        <input id="teacherPassword" type="password" required>
+        <label for="teacherSetup">教師註冊代碼（註冊時填，登入不用）</label>
+        <input id="teacherSetup" placeholder="向管理者索取">
+        <div class="btn-row">
+          <button type="submit">登入</button>
+          <button type="button" class="secondary" id="teacherRegisterBtn">註冊新帳號</button>
         </div>
-
-        <p id="quizFeedback" aria-live="polite"></p>
-
-      </article>
-
-      <article class="mission">
-
-        <span class="tag">任務三</span>
-
-        <h3>科學家的創意</h3>
-
-        <p>萊特兄弟如何運用想像力，設計出能夠控制方向的飛行器？</p>
-
-        <textarea id="reflection" placeholder="寫下你的想法……"></textarea>
-
-        <button id="saveReflection">儲存研究心得</button>
-
-      </article>
-
+        <p class="form-msg" id="teacherMsg" aria-live="polite"></p>
+      </form>
     </section>
 
-    <section class="panel hidden" id="recordPanel">
-
-      <h2>📒 我的研究紀錄</h2>
-
-      <div id="recordContent">完成任務後，紀錄會顯示在這裡。</div>
-
+    <section class="panel hidden" id="studentPanel">
+      <div class="welcome" id="welcome"></div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>研究進度</span><span id="progressPct">0%</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+        <p class="save-status" id="saveStatus" aria-live="polite"></p>
+      </div>
+      <nav class="level-nav" id="levelNav"></nav>
+      <div id="levelContent"></div>
     </section>
 
+    <section class="panel hidden" id="teacherPanel">
+      <h2>🧑‍🏫 教師管理後台</h2>
+      <form id="createClassForm" class="inline-form">
+        <input id="newClassName" placeholder="新班級名稱，例如：五年一班" maxlength="60" required>
+        <button type="submit">建立班級</button>
+      </form>
+      <p class="form-msg" id="classMsg" aria-live="polite"></p>
+      <div id="classList"></div>
+      <div id="classDetail"></div>
+    </section>
   </main>
 
+  <button id="aiFab" class="ai-fab hidden" type="button">🤖 AI 科學導師</button>
+  <aside id="aiPanel" class="ai-panel hidden" aria-label="AI 科學導師">
+    <div class="ai-head"><strong>🤖 AI 科學導師</strong>
+      <button id="aiClose" type="button" aria-label="關閉">✕</button></div>
+    <p class="ai-note">問我飛行科學的問題吧！我會用問題陪你一起想。不要輸入姓名、地址等個人資料喔。</p>
+    <div id="aiMessages" class="ai-messages"></div>
+    <form id="aiForm" class="ai-form">
+      <input id="aiInput" placeholder="例如：紙飛機為什麼會往左偏？" maxlength="500" autocomplete="off">
+      <button type="submit">送出</button>
+    </form>
+  </aside>
+
   <footer>萊特兄弟飛行研究所 · 一起探索科學的可能</footer>
-
+  <script src="config.js"></script>
   <script src="app.js"></script>
-
 </body>
-
 </html>
