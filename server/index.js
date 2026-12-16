@@ -334,17 +334,17 @@ const server = http.createServer(async (req, res) => {
 
     /* ---------- Gemini AI tutor ---------- */
     if (p === '/api/ai/chat' && req.method === 'POST') {
-      const s = auth(req, 'student'); if (!s) return fail(res, 401, '請先以學生身分登入，才能和 AI 導師聊天。');
+      const s = auth(req, 'student'); if (!s) return fail(res, 401, '請先以學生身分登入，才能和 萊特兄弟聊天。');
       const b = await readBody(req, 16 * 1024);
       const message = str(b.message, 500);
       const context = str(b.context, 500); // experiment numbers/design only — never name/class
       if (!message) return fail(res, 400, '請輸入想問的問題。');
       if (aiRateLimited(`${s.sub}:${req.socket.remoteAddress}`))
-        return fail(res, 429, '問得太快囉，先想一想，過幾分鐘再問 AI 導師。');
+        return fail(res, 429, '問得太快囉，先想一想，過幾分鐘再問 萊特兄弟。');
       if (!GEMINI_API_KEY)
-        return fail(res, 503, 'AI 導師還沒設定好（後端缺少 GEMINI_API_KEY），請老師完成設定後再試。');
-      const system = '你是「萊特兄弟飛行研究所」的 AI 科學導師，陪國小五、六年級學生探索飛行科學。' +
-        '用繁體中文、簡單友善的語言回答，長度控制在 150 字以內。不要直接給出所有答案，' +
+        return fail(res, 503, '萊特兄弟還沒設定好（後端缺少 GEMINI_API_KEY），請老師完成設定後再試。');
+      const system = '你是萊特兄弟（威爾伯與奧維爾），在「萊特兄弟飛行研究所」陪國小五、六年級學生探索飛行科學。' +
+        '用繁體中文、簡單友善的語言回答，一般回答控制在 180 字以內；如果學生完成五關並請你分析討論，可以用約 300 字，先肯定發現，再分析機翼長短、平衡、重量或角度可能造成的問題，最後提出兩個討論問題。不要直接給出所有答案，' +
         '多用問題引導學生自己推理；可以解釋紙飛機原理（機翼、重量、平衡、空氣阻力），' +
         '協助區分「觀察」和「推論」，並針對實驗數據提問、鼓勵嘗試不同設計。' +
         '不要詢問或記錄學生的姓名、學校、地址等個人資料；如果學生提到個資，溫和提醒不要分享，' +
@@ -366,7 +366,7 @@ const server = http.createServer(async (req, res) => {
         if (!answer) throw new Error('empty answer');
       } catch (e) {
         console.error('[ai]', e.message);
-        return fail(res, 502, 'AI 導師暫時連不上，請稍後再試一次。');
+        return fail(res, 502, '萊特兄弟暫時連不上，請稍後再試一次。');
       }
       // Log summary for teacher view; no personal data (name/class never sent to Gemini).
       try {

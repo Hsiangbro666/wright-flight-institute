@@ -206,57 +206,91 @@ function renderLevel2() {
 }
 
 function renderLevel3() {
-  progress.level3 ||= { design: '', flights: ['', '', ''], note: '', completed: false };
+  progress.level3 ||= { design: '', flights: [], note: '', trials: [], completed: false };
   const s = progress.level3;
-  const c = levelIntro('第三關 · 紙飛機設計實驗', `
-    <h3>🧪 設計、試飛、記錄</h3>
-    <p>選一種紙飛機設計，在安全空曠的地方試飛至少 3 次，用步數或捲尺量出距離（公尺）記錄下來。
-    想一想：機翼大小、重量、左右平衡、空氣阻力，會怎麼影響飛行？</p>
-    <label for="l3design">我選的設計</label>
-    <select id="l3design">
-      <option value="">— 請選擇 —</option>
-      <option>經典箭型（尖頭、窄翼）</option>
-      <option>寬翼滑翔型（大機翼）</option>
-      <option>平頭穩定型</option>
-      <option>自己改良的設計</option>
-    </select>
-    <div class="flight-grid">
-      <div><label for="f1">第 1 次（公尺）</label><input id="f1" type="number" min="0" step="0.1" inputmode="decimal"></div>
-      <div><label for="f2">第 2 次（公尺）</label><input id="f2" type="number" min="0" step="0.1" inputmode="decimal"></div>
-      <div><label for="f3">第 3 次（公尺）</label><input id="f3" type="number" min="0" step="0.1" inputmode="decimal"></div>
+  s.trials ||= [];
+  const c = levelIntro('第三關 · 飛行模擬實驗', `
+    <h3>🧪 不用手作，先用模擬器試飛</h3>
+    <p>調整左右機翼長度、機頭重量和投擲角度，觀察紙飛機往哪邊偏、飛多遠。
+    記住：<b>哪邊機翼較長，哪邊升力較大，飛機就會往另一邊傾斜轉彎。</b>
+    例如左翼較長，左邊被抬高，飛機往右偏；右翼較長，飛機往左偏。左右一樣長時最容易直飛。</p>
+    <div class="sim-box">
+      <svg id="simSvg" viewBox="0 0 320 240" role="img" aria-label="紙飛機飛行模擬圖">
+        <line x1="160" y1="225" x2="160" y2="25" class="sim-center"/>
+        <path id="simPath" class="sim-path" d="M160 225 L160 35"/>
+        <g id="simPlane">
+          <polygon id="simLeftWing" points="160,35 105,70 155,62" class="sim-wing"/>
+          <polygon id="simRightWing" points="160,35 215,70 165,62" class="sim-wing right"/>
+          <polygon points="160,25 150,78 160,68 170,78" class="sim-body"/>
+        </g>
+        <text x="18" y="28" class="sim-label">左</text>
+        <text x="288" y="28" class="sim-label">右</text>
+        <text id="simDirection" x="160" y="18" text-anchor="middle" class="sim-direction">直飛</text>
+      </svg>
+      <p id="simResult" class="stats" aria-live="polite"></p>
     </div>
-    <div id="flightStats" class="stats"></div>
-    <label for="l3note">實驗觀察：飛機飛得怎麼樣？有沒有偏一邊、翻滾或很快掉下來？</label>
-    <textarea id="l3note" placeholder="例如：第 2 次飛最遠，但最後向右偏……"></textarea>`);
-  $('l3design').value = s.design || '';
-  [1,2,3].forEach(i => { $(`f${i}`).value = s.flights[i-1] ?? ''; });
-  $('l3note').value = s.note || '';
-  const update = () => {
-    s.design = $('l3design').value;
-    s.flights = [1,2,3].map(i => $(`f${i}`).value);
-    s.note = $('l3note').value;
-    const nums = s.flights.map(Number).filter(n => Number.isFinite(n) && n > 0);
-    s.completed = Boolean(s.design) && nums.length >= 3;
-    const box = $('flightStats'); box.innerHTML = '';
-    if (nums.length) {
-      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
-      const p = document.createElement('p');
-      p.textContent = `📊 已記錄 ${nums.length} 次｜平均 ${avg.toFixed(2)} 公尺｜最遠 ${Math.max(...nums).toFixed(2)} 公尺`;
-      box.appendChild(p);
-      nums.forEach((n, i) => {
-        const row = document.createElement('div'); row.className = 'bar-row';
-        const label = document.createElement('span'); label.textContent = `第${i+1}次`;
-        const bar = document.createElement('div'); bar.className = 'bar';
-        bar.style.width = Math.max(4, n / Math.max(...nums) * 100) + '%';
-        const val = document.createElement('span'); val.textContent = n.toFixed(2) + ' m';
-        row.append(label, bar, val); box.appendChild(row);
-      });
-    }
-    scheduleSave();
+    <label for="leftWing">左機翼長度：<span id="leftWingVal"></span> 公分</label>
+    <input id="leftWing" type="range" min="6" max="16" step="1">
+    <label for="rightWing">右機翼長度：<span id="rightWingVal"></span> 公分</label>
+    <input id="rightWing" type="range" min="6" max="16" step="1">
+    <label for="noseWeight">機頭重量（迴紋針）：<span id="noseWeightVal"></span> 個</label>
+    <input id="noseWeight" type="range" min="0" max="4" step="1">
+    <label for="launchAngle">投擲角度：<span id="launchAngleVal"></span> 度</label>
+    <input id="launchAngle" type="range" min="-10" max="35" step="5">
+    <button id="simFly" type="button">✈️ 試飛一次並記錄</button>
+    <button id="simReset" type="button" class="secondary">重新做 3 次實驗</button>
+    <div id="trialList" class="stats"></div>
+    <label for="l3note">實驗觀察：機翼長短、重量或角度改變時，飛行方向和距離有什麼變化？</label>
+    <textarea id="l3note" placeholder="例如：左翼比較長時飛機往右偏；左右一樣長時飛得最直……"></textarea>`);
+  const defaults={leftWing:11,rightWing:11,noseWeight:1,launchAngle:10};
+  Object.entries(defaults).forEach(([id,v])=>{ $(id).value=s[id] ?? v; });
+  $('l3note').value=s.note||'';
+  function simulate(){
+    const L=Number($('leftWing').value), R=Number($('rightWing').value);
+    const W=Number($('noseWeight').value), A=Number($('launchAngle').value);
+    $('leftWingVal').textContent=L; $('rightWingVal').textContent=R;
+    $('noseWeightVal').textContent=W; $('launchAngleVal').textContent=A;
+    const diff=L-R; // left longer -> turn right
+    const direction=diff===0?'直飛':diff>0?'往右偏':'往左偏';
+    const symmetryPenalty=Math.abs(diff)*0.55;
+    const wingBonus=(L+R-22)*0.08;
+    const weightPenalty=Math.abs(W-1)*0.45;
+    const anglePenalty=Math.abs(A-10)*0.035;
+    const distance=Math.max(1.5, 8+wingBonus-symmetryPenalty-weightPenalty-anglePenalty);
+    const endX=160+diff*18;
+    $('simPath').setAttribute('d',`M160 225 Q160 130 ${endX} 35`);
+    $('simPlane').setAttribute('transform',`translate(${endX-160} 0) rotate(${diff*5} 160 50)`);
+    $('simLeftWing').setAttribute('points',`160,35 ${160-L*5},${45+L*2.2} 155,62`);
+    $('simRightWing').setAttribute('points',`160,35 ${160+R*5},${45+R*2.2} 165,62`);
+    $('simDirection').textContent=direction;
+    $('simResult').textContent=`預測：${direction}，約飛 ${distance.toFixed(1)} 公尺。${diff===0?'左右升力平衡。':diff>0?'左翼較長、左邊升力較大，所以往右傾斜轉彎。':'右翼較長、右邊升力較大，所以往左傾斜轉彎。'}`;
+    return {leftWing:L,rightWing:R,noseWeight:W,launchAngle:A,direction,distance:Number(distance.toFixed(1))};
+  }
+  function renderTrials(){
+    const box=$('trialList'); box.innerHTML='';
+    const p=document.createElement('p');
+    p.textContent=s.trials.length?`已完成 ${s.trials.length} / 3 次模擬試飛`:'尚未試飛，請調整設定後按「試飛一次並記錄」。';
+    box.appendChild(p);
+    s.trials.forEach((t,i)=>{
+      const row=document.createElement('div'); row.className='record-item';
+      row.textContent=`第 ${i+1} 次：左翼 ${t.leftWing} cm、右翼 ${t.rightWing} cm、機頭 ${t.noseWeight} 個迴紋針、角度 ${t.launchAngle}° → ${t.direction}，${t.distance} 公尺`;
+      box.appendChild(row);
+    });
+    s.flights=s.trials.map(t=>String(t.distance));
+    const last=s.trials[s.trials.length-1];
+    s.design=last?`模擬設計：左翼 ${last.leftWing} cm、右翼 ${last.rightWing} cm、機頭 ${last.noseWeight} 個迴紋針、角度 ${last.launchAngle}°`:'';
+    s.completed=s.trials.length>=3 && (s.note||'').trim().length>=5;
+  }
+  ['leftWing','rightWing','noseWeight','launchAngle'].forEach(id=>$(id).addEventListener('input',()=>{
+    const r=simulate(); Object.assign(s,{leftWing:r.leftWing,rightWing:r.rightWing,noseWeight:r.noseWeight,launchAngle:r.launchAngle}); scheduleSave();
+  }));
+  $('simFly').onclick=()=>{
+    if(s.trials.length>=3){ $('simResult').textContent='已經完成 3 次試飛了。可以寫下觀察，或按重新做 3 次實驗。'; return; }
+    s.trials.push(simulate()); renderTrials(); scheduleSave();
   };
-  ['l3design','f1','f2','f3','l3note'].forEach(id =>
-    $(id).addEventListener('input', update));
-  update();
+  $('simReset').onclick=()=>{ s.trials=[]; renderTrials(); scheduleSave(); };
+  $('l3note').addEventListener('input',()=>{ s.note=$('l3note').value; renderTrials(); scheduleSave(); });
+  simulate(); renderTrials();
 }
 function textLevel(key, tag, html, fields) {
   progress[key] ||= { completed: false };
@@ -281,7 +315,7 @@ function textLevel(key, tag, html, fields) {
 function renderLevel4() {
   textLevel('level4', '第四關 · 創意飛行挑戰', `
     <h3>💡 改良你的紙飛機</h3>
-    <p>根據第三關的實驗，你想怎麼改良設計？科學家在動手之前，會先寫下想法和預測，
+    <p>根據第三關的模擬實驗，你想怎麼改良設計？科學家在動手之前，會先寫下想法和預測，
     之後再用實驗檢查自己猜得對不對。</p>`, [
     { id: 'idea', label: '我的改良想法', placeholder: '例如：把機翼加寬，尾端微微向上折……' },
     { id: 'reason', label: '我這樣設計的理由', placeholder: '例如：寬一點的機翼可以抓住更多空氣，飛得更穩……' },
@@ -320,7 +354,11 @@ function renderSummary() {
   if (completion() === 100) {
     const p = document.createElement('p'); p.className = 'feedback';
     p.textContent = '🎉 恭喜你完成全部研究任務，你是合格的飛行研究員了！';
-    box.appendChild(p);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'finish-btn';
+    btn.textContent = '🏁 完成研究，請萊特兄弟分析討論';
+    btn.onclick = () => finishResearch();
+    box.append(p, btn);
   }
 }
 
@@ -402,8 +440,8 @@ async function loadStudentDetail(id) {
       ['學生', `${r.student.name}（座號 ${r.student.seat || '—'}）完成率 ${r.completion}%`],
       ['第一關 認識萊特兄弟', d.level1?.completed ? '✅ 完成' : '未完成'],
       ['第二關 觀察與推論', d.level2?.completed ? '✅ 完成' : '未完成'],
-      ['紙飛機設計', d.level3?.design || '—'],
-      ['三次飛行距離', flights.length ? flights.join(' m、') + ' m' : '—'],
+      ['模擬設計', d.level3?.design || '—'],
+      ['三次模擬飛行距離', flights.length ? flights.join(' m、') + ' m' : '—'],
       ['實驗觀察', d.level3?.note || '—'],
       ['創意設計', d.level4?.idea || '—'],
       ['設計理由', d.level4?.reason || '—'],
@@ -419,7 +457,7 @@ async function loadStudentDetail(id) {
       const p = document.createElement('p'); p.textContent = v;
       div.append(strong, p); box.appendChild(div);
     });
-    const ah = document.createElement('h4'); ah.textContent = '🤖 AI 導師互動摘要'; box.appendChild(ah);
+    const ah = document.createElement('h4'); ah.textContent = '✈️ 萊特兄弟互動摘要'; box.appendChild(ah);
     if (!r.aiInteractions.length) box.append('尚無 AI 互動紀錄。');
     r.aiInteractions.forEach(a => {
       const div = document.createElement('div'); div.className = 'record-item';
@@ -440,22 +478,39 @@ function aiBubble(text, who) {
   $('aiMessages').scrollTop = $('aiMessages').scrollHeight;
   return div;
 }
+async function sendAi(message, contextOverride = null) {
+  aiBubble(message, 'me');
+  const pending = aiBubble('萊特兄弟思考中…', 'ai');
+  const flights = (progress.level3?.flights || []).filter(x => x !== '');
+  const context = contextOverride ?? [progress.level3?.design && `模擬設計：${progress.level3.design}`,
+    flights.length && `模擬飛行距離（公尺）：${flights.join('、')}`].filter(Boolean).join('；');
+  try {
+    const r = await api('/api/ai/chat', { method: 'POST', body: { message, context } });
+    pending.textContent = r.answer;
+  } catch (err) { pending.textContent = '⚠️ ' + err.message; }
+}
 $('aiForm').addEventListener('submit', async e => {
   e.preventDefault();
   const message = $('aiInput').value.trim();
   if (!message) return;
   $('aiInput').value = '';
-  aiBubble(message, 'me');
-  const pending = aiBubble('AI 導師思考中…', 'ai');
-  // Context = experiment data only. Never send student name/class to Gemini.
-  const flights = (progress.level3?.flights || []).filter(x => x !== '');
-  const context = [progress.level3?.design && `紙飛機設計：${progress.level3.design}`,
-    flights.length && `飛行距離（公尺）：${flights.join('、')}`].filter(Boolean).join('；');
-  try {
-    const r = await api('/api/ai/chat', { method: 'POST', body: { message, context } });
-    pending.textContent = r.answer;
-  } catch (err) { pending.textContent = '⚠️ ' + err.message; }
+  sendAi(message);
 });
+function finishResearch() {
+  $('aiPanel').classList.remove('hidden');
+  const trials = (progress.level3?.trials || []).map((t,i)=>
+    `第${i+1}次左翼${t.leftWing}cm右翼${t.rightWing}cm機頭${t.noseWeight}個迴紋針角度${t.launchAngle}度，${t.direction}，${t.distance}公尺`).join('；');
+  const context = [
+    trials && `第三關模擬：${trials}`,
+    progress.level3?.note && `實驗觀察：${progress.level3.note}`,
+    progress.level4?.idea && `改良想法：${progress.level4.idea}`,
+    progress.level4?.reason && `設計理由：${progress.level4.reason}`,
+    progress.level4?.expected && `預期結果：${progress.level4.expected}`,
+    progress.level5?.discovery && `學習反思：${progress.level5.discovery}`,
+    progress.level5?.nextQuestion && `想研究的問題：${progress.level5.nextQuestion}`,
+  ].filter(Boolean).join('；').slice(0,500);
+  sendAi('我完成五關了。請你以萊特兄弟的身分，分析我的模擬實驗和改良想法，指出可能的問題在哪裡，並提出兩個問題和我討論。', context);
+}
 
 /* ---------------- restore session ---------------- */
 (async function restore() {

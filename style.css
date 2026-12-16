@@ -280,3 +280,15 @@ select{width:100%;border:1px solid #ccd8e1;border-radius:10px;padding:13px;font:
 .ai-form input{flex:1}
 .ai-form button{margin:0}
 @media (max-width:600px){.flight-grid{grid-template-columns:1fr}.btn-row button{width:100%}}
+
+.sim-box{background:#eaf4fb;border:1px solid #cfe3f2;border-radius:14px;padding:12px;margin:14px 0}
+#simSvg{width:100%;height:auto;display:block;background:linear-gradient(#dff1fd,#f7fcff);border-radius:10px}
+.sim-center{stroke:#9db8ca;stroke-width:2;stroke-dasharray:6 6}
+.sim-path{fill:none;stroke:#e5ad50;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 8}
+.sim-wing{fill:#8fc3e6;stroke:#246b9e;stroke-width:2}
+.sim-wing.right{fill:#f3c978;stroke:#a8731c}
+.sim-body{fill:#10243a}
+.sim-label{font-size:15px;font-weight:800;fill:#68798a}
+.sim-direction{font-size:17px;font-weight:900;fill:#10243a}
+input[type=range]{padding:0;accent-color:#246b9e}
+.finish-btn{background:#e5ad50;color:#24384b;width:100%;font-size:18px;padding:16px}
