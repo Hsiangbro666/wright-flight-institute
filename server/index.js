@@ -14,7 +14,7 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const TEACHER_SETUP_CODE = process.env.TEACHER_SETUP_CODE || '';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
   'https://hsiangbro666.github.io,http://localhost:3000,http://127.0.0.1:3000')
